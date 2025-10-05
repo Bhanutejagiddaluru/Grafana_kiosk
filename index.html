@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sensor Kiosk</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      margin: 0; height: 100%;
+      background: #0b0b0b; color: #e6e6e6;
+      font-family: system-ui, Segoe UI, Arial, sans-serif;
+      overflow: hidden; /* no scrollbars in kiosk */
+    }
+    header {
+      position: fixed; inset: 0 0 auto 0; height: 56px; display: flex;
+      align-items: center; gap: 12px; padding: 0 16px;
+      background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      z-index: 5;
+    }
+    header h1 { font-size: 16px; font-weight: 600; margin: 0; opacity: 0.9; }
+    header .spacer { flex: 1; }
+    header select, header button {
+      height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06); color: #fff; padding: 0 10px;
+    }
+    header button:hover, header select:hover { background: rgba(255,255,255,0.12); }
+
+    /* Canvas fills everything under the header */
+    .stage {
+      position: fixed; inset: 56px 0 0 0; display: grid; place-items: center;
+    }
+    canvas { width: 98vw; height: 88vh; }
+
+    /* Auto-hide cursor (JS toggles this class) */
+    .hide-cursor { cursor: none !important; }
+
+    /* Subtle on-screen hint (fades in/out) */
+    #hint {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      font-size: 12px; color: #bbb; opacity: 0.75;
+      background: rgba(0,0,0,0.5); padding: 6px 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08); z-index: 5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sensor Kiosk</h1>
+    <div class="spacer"></div>
+
+    <label for="metric" style="font-size:12px;opacity:.8;">Metric</label>
+    <select id="metric">
+      <option value="temperature_c">temperature_c</option>
+      <option value="humidity_pct">humidity_pct</option>
+      <option value="moisture_adc">moisture_adc</option>
+      <option value="smoke_index">smoke_index</option>
+      <option value="ldr_level">ldr_level</option>
+    </select>
+
+    <button id="reload" title="Reload CSV">Reload</button>
+    <button id="kioskBtn" title="Enter Fullscreen (Esc to exit)">Enter Fullscreen</button>
+  </header>
+
+  <div class="stage">
+    <canvas id="chart"></canvas>
+  </div>
+
+  <div id="hint">Tip: click “Enter Fullscreen” for kiosk mode • Press Esc to exit</div>
+
+  <script src="main.js"></script>
+</body>
+</html>
