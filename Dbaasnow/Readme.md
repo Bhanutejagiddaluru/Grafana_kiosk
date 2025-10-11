@@ -1,95 +1,114 @@
-# Grafana Embedded Dashboard Lockdown Guide
+# Grafana Solution to Kiosk Mode
 
-## 🧩 Problem Statement
-When embedding Grafana dashboards via `<iframe>` using query parameters such as `&kiosk`, `&kiosk=tv`, or `&kiosk=full`, users can still press **Esc** to exit kiosk mode and navigate to other dashboards. This behavior prevents a truly locked-down, view-only display for public or controlled environments (e.g., TV displays, kiosk screens, or embedded monitoring sites).
+## 🧬 Problem Statement
+We are currently using Grafana dashboards to show information related to monitoring and visualization data. In these dashboards, only the **DBaasNow admin** should have permission to control, modify, or edit any dashboard settings.  
+
+In our **version 1** and **version 2** releases, we used the concept of **kiosk mode {full screen} mode** — this makes the dashboard display in full screen and hides all modification or navigation options from the end user.  
+
+This was our initial solution to prevent normal users from editing or changing anything. However, there was one major issue: Grafana has a few built‑in keyboard shortcuts that allow users to exit kiosk mode {full screen} mode. By pressing the **Esc** key, anyone could exit full screen mode and gain access to modify or navigate the dashboard — which completely breaks the purpose of kiosk mode {full screen} mode.
+
+So the issue with Grafana dashboard kiosk mode (full screen) mode is that **any user can change or edit the dashboard by pressing Esc**. This became a serious concern, and there was no option inside Grafana itself to disable or block this behavior.
+
+We tried multiple ways to fix it:
+- Remove Grafana UI elements but **do not disable keyboard escape**, Hides UI but doesn’t disable keyboard shortcuts. ❌ did not work
+- Keeping kiosk mode {full screen} mode as `tv` or `full` — ❌ did not work.
+- Tried using custom JavaScript and iframe restrictions — ❌ not supported.
+
+Then, after searching further, we found the related GitHub discussions and official comments explaining that this is a known issue and that the only real solution is to use a newer feature called **Externally Shared Dashboards (Public Dashboards)**.
+
+---
 
 ## 🔍 Source of Investigation
-We reviewed the following official and community sources:
-- [Grafana GitHub Issue #13706](https://github.com/grafana/grafana/issues/13706) – *"IFrame dashboard and prevent any navigation"*
-- Discussion thread (June 2024): users suggested **Externally Shared Dashboards (Public Dashboards)** as the modern solution.
-- Linked issue [#67346](https://github.com/grafana/grafana/issues/67346) – *Public dashboards: template variable support*.
-- Grafana official documentation for feature toggles and dashboard sharing.
+- Externally shared dashboards --> https://grafana.com/docs/grafana/latest/dashboards/share-dashboards-panels/shared-dashboards/
+- [Grafana GitHub Issue #13706](https://github.com/grafana/grafana/issues/13706) – *IFrame dashboard and prevent any navigation* → confirmed this issue with kiosk mode {full screen} mode and Esc key.
+- [Grafana GitHub Issue #67346](https://github.com/grafana/grafana/issues/67346) – *Public dashboards: template variable support* → introduced the new **Externally Shared Dashboards (Public Dashboards)** feature as a solution.
+- Grafana documentation on feature toggles and dashboard sharing.
+
+---
 
 ## 🧠 Approach and Findings
-### 1. Old Kiosk Mode Limitation
-- The parameters `&kiosk`, `&kiosk=tv`, and `&kiosk=full` remove Grafana UI elements but **do not disable keyboard escape**.
-- Pressing **Esc** exits kiosk mode, allowing navigation to other dashboards or settings.
+| Step | Description | Result |
+|------|--------------|--------|
+| 1 | Tried kiosk mode {full screen} modes (`tv`, `full`, etc.) | ❌ Esc key still exits fullscreen |
+| 2 | Tried disabling keyboard shortcuts via custom JS | ❌ Not supported |
+| 3 | Tried restricting permissions to only admin | ⚠️ Partial control but UI still accessible after Esc |
+| 4 | Discovered **Externally Shared Dashboards** | ✅ Works perfectly; secure, read‑only dashboard |
 
-### 2. Community Alternatives
-- Disabling shortcuts or intercepting Esc key manually (unsupported hacks).
-- Restricting user permissions (Viewer role only) – still doesn’t prevent Esc behavior.
+---
 
-### 3. Verified Modern Solution
-Grafana introduced **Externally Shared Dashboards (Public Dashboards)** feature (Grafana ≥9.3).  
-This provides a secure, read-only, embeddable dashboard link that cannot be navigated away from or exited.
+## 🚀 Final Solution – Externally Shared Dashboards (Public Dashboards)
+The only stable and official solution to prevent users from exiting or modifying the Grafana dashboard is by using **Externally Shared Dashboards**.  
 
-## 🚀 Final Solution – Using Public Dashboards
+### What are Public Dashboards?
+Externally Shared Dashboards (also called Public Dashboards) allow you to share a **read‑only**, **non‑editable**, and **non‑navigable** version of a dashboard through a unique public URL.
 
-### ✅ Benefits
-- No navigation UI (locked view)
-- No login or authentication required
-- Safe for embedding in websites, TV monitors, or public pages
+This ensures:
+- End users cannot edit or change the dashboard.
+- No navigation or sidebar is visible.
+- The Esc key and keyboard shortcuts have no effect.
+- Perfect for embedding in websites or TV displays.
 
-### ⚠️ Limitations
+---
+
+## ⚙️ How to Enable Public Dashboards
+1. **Enable the feature:**
+   Edit your `grafana.ini` file and add:
+   ```ini
+   [feature_toggles]
+   publicDashboards = true
+   ```
+   Restart Grafana.
+
+   *(Grafana Cloud users can enable this under Administration → Settings → Feature Toggles → “Public Dashboards.”)*
+
+2. **Share your dashboard:**
+   - Open the dashboard.
+   - Click the **Share** icon (top right).
+   - Select the **Public dashboard** tab.
+   - Click **Enable public access**.
+   - Copy the public share link.
+
+3. **Embed it safely:**
+   ```html
+   <iframe
+     src="https://your-grafana-url/public-dashboards/abcd1234"
+     width="100%"
+     height="800"
+     frameborder="0">
+   </iframe>
+   ```
+
+---
+
+## ✅ Benefits
+- Read‑only and secure view.
+- No authentication required.
+- Esc key disabled — cannot exit view.
+- Ideal for kiosk mode {full screen}, TV, and wall display setups.
+
+---
+
+## ⚠️ Limitations
 | Feature | Status |
 |----------|--------|
-| Template variables | ❌ Not supported (tracked in issue #67346) |
-| Prometheus datasource | ⚠️ May not load in some setups |
-| Mixed datasources | ⚠️ Partial support |
+| Template variables | ❌ Not supported yet |
+| Prometheus datasource | ⚠️ May not load properly |
+| Mixed datasource dashboards | ⚠️ Partial support |
 | Graphite datasource | ✅ Works fine |
 
 ---
 
-## ⚙️ Setup Instructions
-
-### Step 1 — Enable Public Dashboards
-For **self-hosted Grafana**, edit your `grafana.ini`:
-```ini
-[feature_toggles]
-publicDashboards = true
-```
-Restart Grafana.
-
-For **Grafana Cloud / Enterprise**, navigate to:  
-**Administration → Settings → Feature Toggles → Enable “Public Dashboards”**.
-
-### Step 2 — Share a Dashboard Publicly
-1. Open the desired dashboard.
-2. Click **Share** (top-right corner).
-3. Select the **Public dashboard** tab.
-4. Click **Enable public access**.
-5. Copy the generated public URL.
-
-### Step 3 — Embed in Your Website
-```html
-<iframe
-  src="https://your-grafana-url/public-dashboards/abcd1234"
-  width="100%"
-  height="800"
-  frameborder="0">
-</iframe>
-```
-
-This URL will load a **read-only**, **non-navigable** dashboard view that users cannot escape or alter.
-
----
-
-## 🧾 Summary of Findings
+## 🧾 Summary
 | Aspect | Description |
 |--------|--------------|
-| **Problem** | Users could exit kiosk mode in embedded Grafana dashboards using Esc. |
-| **Root Cause** | Kiosk mode (`&kiosk`, `&kiosk=tv`, etc.) hides UI but doesn’t disable keyboard shortcuts. |
-| **Investigated Sources** | GitHub issue #13706, #67346, Grafana docs, June 2024 discussion thread. |
-| **Proposed Fixes Tested** | Kiosk params, permission lockdowns, iframe restrictions – all insufficient. |
-| **Final Solution** | Enable and use Grafana’s **Externally Shared (Public) Dashboards** feature. |
-| **Result** | A secure, read-only, embeddable dashboard with no navigation or Esc exit. |
-
----
-
-## 📅 Last Updated
-October 11, 2025
+| **Problem** | Grafana kiosk mode {full screen} mode allows users to exit with Esc key and modify dashboards. |
+| **Root Cause** | No built‑in Grafana option to disable Esc or lock kiosk mode {full screen} mode. |
+| **Tested Fixes** | Kiosk parameters, JS interception, iframe sandboxing – failed. |
+| **Final Solution** | Use **Externally Shared Dashboards (Public Dashboards)**. |
+| **Result** | Dashboard fully locked; users cannot edit or navigate away. |
 
 ---
 
 **Author:** DBaasNow Internal Notes  
-**Purpose:** Resolve Grafana kiosk exit and navigation issue using official Grafana Public Dashboard feature.
+**Last Updated:** October 2025  
+**Purpose:** Explains the Grafana kiosk mode {full screen} issue and its final working solution using Public Dashboards.
