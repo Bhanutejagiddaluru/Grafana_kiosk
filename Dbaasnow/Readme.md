@@ -88,13 +88,43 @@ This ensures:
 
 ---
 
-## ⚠️ Limitations
-| Feature | Status |
-|----------|--------|
-| Template variables | ❌ Not supported yet |
-| Prometheus datasource | ⚠️ May not load properly |
-| Mixed datasource dashboards | ⚠️ Partial support |
-| Graphite datasource | ✅ Works fine |
+## ⚠️ Known Issues – Grafana Externally Shared Dashboards
+
+> **Source:** [Grafana Docs – Shared Dashboards](https://grafana.com/docs/grafana/latest/dashboards/share-dashboards-panels/shared-dashboards/)
+
+### 🚨 Limitations & Risks
+
+1. **Public Exposure**
+   - Anyone with the link can view the dashboard (no login required).
+   - Risk of leaking sensitive or internal metrics.
+
+2. **Read-Only, Non-Interactive**
+   - External users cannot change filters, variables, or time ranges.
+   - Dashboards are static — no live exploration.
+
+3. **Backend Load**
+   - Each external view runs dashboard queries.
+   - Heavy public sharing can overload data sources.
+
+4. **Data Freshness**
+   - Relies on cached snapshots; data may lag behind live dashboards.
+
+5. **Limited Compatibility**
+   - Only works with backend-capable data sources.
+   - Some plugins or custom data sources are unsupported.
+
+6. **Feature Restrictions**
+   - Some controls (share expiration, user restriction, insights) require Grafana Cloud or Enterprise edition.
+
+7. **Variables & Alerts Unsupported**
+   - Dashboard variables, annotations, and alert state editing are not available externally.
+
+8. **Cache Persistence**
+   - Revoked links stop new access, but cached/embedded iframes may still display stale data.
+
+---
+✅ **Recommendation:**  
+Use externally shared dashboards **only for non-sensitive or public data**, and apply caching or rate-limiting to avoid backend strain.
 
 ---
 
