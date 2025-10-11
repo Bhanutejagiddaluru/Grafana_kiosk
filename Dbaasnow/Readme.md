@@ -36,6 +36,12 @@ Then, after searching further, we found the related GitHub discussions and offic
 
 ---
 
+
+> **🟩 FINAL SOLUTION – Externally Shared Dashboards (Public Dashboards)**
+>
+> The only **stable and official** solution to prevent users from exiting or modifying the Grafana dashboard  
+> is by using **Externally Shared Dashboards (Public Dashboards)**.
+
 ## 🚀 Final Solution – Externally Shared Dashboards (Public Dashboards)
 The only stable and official solution to prevent users from exiting or modifying the Grafana dashboard is by using **Externally Shared Dashboards**.  
 
