@@ -36,12 +36,6 @@ Then, after searching further, we found the related GitHub discussions and offic
 
 ---
 
-
-> **🟩 FINAL SOLUTION – Externally Shared Dashboards (Public Dashboards)**
->
-> The only **stable and official** solution to prevent users from exiting or modifying the Grafana dashboard  
-> is by using **Externally Shared Dashboards (Public Dashboards)**.
-
 ## 🚀 Final Solution – Externally Shared Dashboards (Public Dashboards)
 The only stable and official solution to prevent users from exiting or modifying the Grafana dashboard is by using **Externally Shared Dashboards**.  
 
@@ -112,6 +106,13 @@ This ensures:
 | **Tested Fixes** | Kiosk parameters, JS interception, iframe sandboxing – failed. |
 | **Final Solution** | Use **Externally Shared Dashboards (Public Dashboards)**. |
 | **Result** | Dashboard fully locked; users cannot edit or navigate away. |
+
+---
+
+> **🟩 FINAL SOLUTION – Externally Shared Dashboards (Public Dashboards)**
+>
+> The only **stable and official** solution to prevent users from exiting or modifying the Grafana dashboard  
+> is by using **Externally Shared Dashboards (Public Dashboards)**.
 
 ---
 
