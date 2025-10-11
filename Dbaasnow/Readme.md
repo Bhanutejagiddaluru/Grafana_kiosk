@@ -139,13 +139,32 @@ Use externally shared dashboards **only for non-sensitive or public data**, and 
 
 ---
 
-> **🟩 FINAL SOLUTION – Externally Shared Dashboards (Public Dashboards)**
+> **🟩 SOLUTION – Externally Shared Dashboards (Public Dashboards)**
 >
 > The only **stable and official** solution to prevent users from exiting or modifying the Grafana dashboard  
 > is by using **Externally Shared Dashboards (Public Dashboards)**.
 
 ---
 
+## Public Display Options in Grafana
+
+| Feature                | Externally Shared Dashboard (Public) | Shared Panel Embed (`d-solo`) |
+|------------------------|--------------------------------------|-------------------------------|
+| Live data              | ❌ Cached / not truly live            | ✅ Live queries                |
+| Requires login         | ❌ No (public link)                   | ⚠️ Depends (login or anonymous) |
+| UI editable by viewer  | ❌ No                                 | ❌ No                          |
+| Kiosk compatible       | ✅ Yes                                | ✅ Yes                         |
+| Multiple widgets       | ✅ Full dashboard                     | 🚫 One per iframe             |
+| Variables / filters    | ❌ Not supported                      | ⚠️ Limited (generally not interactive) |
+| Data-source load       | ✅ Throttled via caching              | ⚠️ Higher (each view runs queries) |
+| Security surface       | ✅ Minimal (readonly renderer)        | ⚠️ Wider (serves live Grafana) |
+| Best for               | Public, non-sensitive, static-ish     | Single live metric/graph on a page |
+
+> **Docs:** https://grafana.com/docs/grafana/latest/dashboards/share-dashboards-panels/shared-dashboards/
+
+
+
+---
 **Author:** DBaasNow Internal Notes  
 **Last Updated:** October 2025  
 **Purpose:** Explains the Grafana kiosk mode {full screen} issue and its final working solution using Public Dashboards.
