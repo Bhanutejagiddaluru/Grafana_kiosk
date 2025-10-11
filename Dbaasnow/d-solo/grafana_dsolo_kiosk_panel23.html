@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Grafana Kiosk — Server Resource Overview</title>
+
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      width: 100%;
+      background: #000;
+      color: #ccc;
+      font-family: system-ui, sans-serif;
+      overflow: hidden;
+    }
+    header {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: rgba(0,0,0,0.6);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    button {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      color: #fff;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    button:hover { background: rgba(255,255,255,0.25); }
+    iframe {
+      position: absolute;
+      top: 48px;
+      left: 0;
+      width: 100vw;
+      height: calc(100vh - 48px);
+      border: none;
+      background: #000;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>Grafana Kiosk — Server Resource Overview</div>
+    <div>
+      <button id="reload">Reload</button>
+      <button id="fullscreen">Enter Fullscreen</button>
+    </div>
+  </header>
+
+  <!-- Single d-solo panel (panelId = 23) -->
+  <iframe
+    id="grafanaFrame"
+    src="http://dndev.dbaasnow.com/grafana/d-solo/mFOLSvH7z/host-metrics-summary?orgId=1&panelId=23&from=now-15m&to=now&kiosk&refresh=30s"
+    allowfullscreen
+  ></iframe>
+
+  <script>
+    // ===== Auto-refresh settings =====
+    const FRAME_ID = "grafanaFrame";
+    const RELOAD_MS = 30000; // 30 seconds
+
+    function reloadFrame() {
+      const f = document.getElementById(FRAME_ID);
+      if (!f) return;
+      const base = f.src.split("&t=")[0];
+      f.src = base + "&t=" + Date.now(); // cache-bust reload
+    }
+
+    // periodic reload
+    setInterval(reloadFrame, RELOAD_MS);
+    // manual reload button
+    document.getElementById("reload").addEventListener("click", reloadFrame);
+
+    // ===== Fullscreen toggle =====
+    const fsBtn = document.getElementById("fullscreen");
+    fsBtn.addEventListener("click", async () => {
+      const isFS = document.fullscreenElement || document.webkitFullscreenElement;
+      if (isFS) {
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+        fsBtn.textContent = "Enter Fullscreen";
+      } else {
+        await (document.documentElement.requestFullscreen ||
+               document.documentElement.webkitRequestFullscreen).call(document.documentElement);
+        fsBtn.textContent = "Exit Fullscreen";
+      }
+    });
+  </script>
+</body>
+</html>
